@@ -157,7 +157,7 @@
     in their input to perform language understanding tasks. 
     Classifiers (probes) can be used to predict high-level information from encoders’ internal layers, but probing 
     methods are not standardized, making results difficult to compare. In this experiment, we find that probe
-    performance may depend on probe hyperparameters and encoder pretraining.
+    performance may depend on probe hyperparameters and encoder training.
 
   \end{block}
 
@@ -187,7 +187,7 @@
     \end{alertblock}
     \begin{alertblock}{Whisper-small/large-v3 (12/32 layers, 768/1280 dimensions)}
       The Whisper encoders are pretrained on transcribed audio along with a dedicated
-      multitask decoder trained include transcription, translation into English, 
+      multitask decoder trained to perform transcription, translation into English, 
       speech detection, and language identification. 
       % 80-channel log-magnitude mel-spectrogram 25ms windows with
       % stride of 10ms.
@@ -209,7 +209,7 @@
     \end{alertblock}
     \begin{alertblock}{Voxtral (32 layers, 1280 dimensions)}
       Voxtral shares an architecture with Whisper-large-v3, but is fine-tuned along with an encoder adapter 
-      that is fine-tuned along with a decoder LLM. 
+      feeding into a decoder LLM. 
       \par\noindent\makebox[\linewidth][c]{\resizebox{\linewidth}{!}{%
       \begin{tikzpicture}[node distance=5mm and 5mm]
   \node[enc-neutral] (vxin) {log-mel\\spectrogram};
@@ -430,7 +430,7 @@
     compared to the higher-level information that whisper's multitask post-training may require.
 
     Our results for difference in performance between Voxtral and whisper-large probes suggests that probes 
-    may be sensitive to encoder posttraining strategies.
+    may be sensitive to encoder training strategies.
 
   \end{block}
 

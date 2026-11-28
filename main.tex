@@ -167,7 +167,7 @@
     audio. We choose to probe three encoders that differ in their training strategies:
 
     \begin{alertblock}{Wav2Vec2.0 (12 layers, 768 dimensions)}
-      Wav2vec2 is first pretrained on untranscribed speech, then can be fine-tuned (along with a decoder) with
+      Wav2vec2 is pretrained on untranscribed speech, but can later be fine-tuned (along with a decoder) on
       labeled speech.
       \par\noindent\makebox[\linewidth][c]{\resizebox{\linewidth}{!}{%
       \begin{tikzpicture}[node distance=5mm and 5mm]
@@ -224,9 +224,8 @@
   \draw[enc-arrow] (vxenc) -- (vxadapt);
   \draw[enc-arrow] (vxadapt) -- (vxllm);
 \end{tikzpicture}
-      }}\par
+      }}
     \end{alertblock}
-
   \end{block}
 
 \end{column}
@@ -236,12 +235,13 @@
 \begin{column}{\colwidth}
 
   
-  \begin{block}{Probing}
-    Clips from the TIMIT dataset are split at the segment-level, then passed through encoders. 
-    The encoders' intermediate representations are used to train fully-connected linear classifiers 
-    (200 neurons, ReLU activation) to predict manner of articulation (MOA) and phone labels.
+  \begin{block}{Preprocessing \& Probing}
+    Clips from the TIMIT dataset are split at the segment-level, then passed through encoders. Embeddings
+    are then averaged over their time dimension to assist in probing, yielding a vector with either 768 (whisper-small, wav2vec)
+    or 1280 (whisper-large, voxtral) dimensions.
 
     % \begin{alertblock}{Time-averaged Frame Representations}
+\vspace{-15mm}
 \begin{center}
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm]
@@ -253,26 +253,19 @@
     {\includegraphics[width=12.3cm]{figures/speechRender.png}};
 
   % ---------------------------------------------------------------
-  % Audio preprocessing and encoder flow
+  % Audio and encoder flow
   % ---------------------------------------------------------------
-  \draw[fill=white,draw=coolgray,line width=1.1pt]
-    (0.45,10.75) rectangle (6.00,11.75);
-  \node[font=\sffamily\fontsize{11}{13}\selectfont]
-    at (3.225,11.25) {encoder preprocessor};
-
   \draw[very thick,-{Stealth[length=3mm]}]
-    (6.60,13.25) .. controls (5.80,12.95) and (3.35,12.25)
-    .. (2.50,11.75);
+    (6.60,13.25) .. controls (5.75,12.40) and (3.10,13.05)
+    .. (2.50,12.05);
   \draw[very thick,-{Stealth[length=3mm]}]
-    (9.18,13.25) .. controls (8.00,12.95) and (5.05,12.25)
-    .. (4.00,11.75);
-  \draw[very thick,-{Stealth[length=3mm]}]
-    (3.225,10.72) -- (3.225,10.05);
+    (9.18,13.25) .. controls (8.10,12.40) and (4.75,13.05)
+    .. (4.00,12.05);
 
   % ---------------------------------------------------------------
   % Encoder stack
   % ---------------------------------------------------------------
-\begin{scope}[yshift=-6mm]
+\begin{scope}[yshift=14mm]
   \draw[fill=encoderblue,draw=borderblue,line width=1.1pt]
     (0.10,1.15) rectangle (6.12,10.62);
   \node[font=\sffamily\fontsize{14}{16}\selectfont] at (3.11,10.25) {encoder};
@@ -377,6 +370,10 @@
 \end{tikzpicture}
 }
 \end{center}
+
+    Time-averaged embeddings are used to train fully-connected linear classifiers 
+    (200 neurons, ReLU activation) to predict manner of articulation (MOA) and phone labels.
+
 \par\vspace{2mm}
 \begin{block}{References}
     {
@@ -421,10 +418,10 @@
 
     \includegraphics[width=\linewidth]{figures/layerwiseMoaAccuracy.png}\\
 
-    Earlier probing work [8] sees phone accuracy increase until layers 4-7, but when using probes 
-    with an identical architecture, we see both MOA and phone label accuracies for wav2vec
-    decrease as we probe to deeper layers. This discrepancy suggests that probing performance 
-    may be dependent on unshared probe hyperparameters.
+    In contrast to previous work with identical probe design [8] that shows an increase in phone label 
+    accuracies for wav2vec as we probe to deeper layers, we notice a decrease in both MOA and phone accuracies.
+    This discrepancy suggests that probing performance may be dependent on unshared probe hyperparameters.
+
 
     \includegraphics[width=\linewidth]{figures/layerwisePhoneAccuracy.png}\\
 
@@ -432,15 +429,15 @@
     suggesting that its (singletask) post-training may increase the presence of these information 
     compared to the higher-level information that whisper's multitask post-training may require.
 
-    The difference in performance between Voxtral and whisper-large probes suggests that probes 
+    Our results for difference in performance between Voxtral and whisper-large probes suggests that probes 
     may be sensitive to encoder posttraining strategies.
 
   \end{block}
 
-  \begin{center}
-  \includegraphics[width=8cm]{figures/qr_link.png}\\
-  {\sffamily\bfseries\small See on github}
-  \end{center}
+  % \begin{center}
+  % \includegraphics[width=8cm]{figures/qr_link.png}\\
+  % {\sffamily\bfseries\small See on github}
+  % \end{center}
 \end{column}
 
 \separatorcolumn
